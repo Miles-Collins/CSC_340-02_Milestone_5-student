@@ -89,3 +89,52 @@ bool HashTable::remove(int key) {
     return true;
 }
 
+HashNode* HashTable::getItem(int key) {
+    int index = calculateHashCode(key);
+    HashNode* curr = table[index];
+
+    while (curr != nullptr) {
+        if (curr->key == key) {
+            return curr;
+        }
+        curr = curr->next;
+    }
+    return nullptr;
+}
+
+bool HashTable::contains(int key) {
+    return getItem(key);
+}
+
+void HashTable::clear() {
+    if (table == nullptr) {
+        return;
+    }
+    for (int i = 0; i < numberOfBuckets; ++i) {
+        HashNode* curr = table[i];
+        while (curr != nullptr) {
+            HashNode* next = curr->next;
+            delete curr;
+            curr = next;
+        }
+        table[i] = nullptr;
+    }
+    numberOfItems = 0;
+}
+
+void HashTable::printTable() {
+    logToFileAndConsole("Here are the Hash Table contents (" + std::to_string(numberOfItems) + " entries):");
+    for (int i = 0; i < numberOfBuckets; ++i) {
+        if (table[i] == nullptr) {
+            logToFileAndConsole("Bucket " + std::to_string(i) + ": Empty");
+        } else {
+            logToFileAndConsole("Bucket " + std::to_string(i) + ": ");
+            HashNode* curr = table[i];
+            while (curr != nullptr) {
+                logToFileAndConsole("FIFO info from cacheManager:  Node key: " + std::to_string(curr->key));
+                curr = curr->next;
+            }
+        }
+    }
+    logToFileAndConsole("End of table");
+}
